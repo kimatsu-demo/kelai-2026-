@@ -1,0 +1,100 @@
+# =========================================================
+# STM32CubeMX / STM32CubeIDE
+# =========================================================
+# CubeMX 的本地工程索引，可由 .ioc 重新生成
+*.mxproject
+
+# .ioc 备份、临时文件
+*.ioc.bak*
+*.ioc.orig
+*.ioc.rej
+
+# CubeMX 生成的备份目录
+*_backup/
+backup/
+
+# =========================================================
+# Keil MDK-ARM 编译产物
+# =========================================================
+MDK-ARM/Objects/
+MDK-ARM/Listings/
+MDK-ARM/DebugConfig/
+MDK-ARM/RTE/
+
+# Keil 用户界面/调试器个人配置
+MDK-ARM/*.uvguix.*
+MDK-ARM/*.uvoptx
+MDK-ARM/*.uvopt
+
+# Keil 编译/链接中间文件
+MDK-ARM/*.o
+MDK-ARM/*.d
+MDK-ARM/*.crf
+MDK-ARM/*.axf
+MDK-ARM/*.elf
+MDK-ARM/*.hex
+MDK-ARM/*.bin
+MDK-ARM/*.map
+MDK-ARM/*.lst
+MDK-ARM/*.dep
+MDK-ARM/*.lnp
+MDK-ARM/*.iex
+MDK-ARM/*.sct
+MDK-ARM/*.build_log.htm
+MDK-ARM/*.htm
+MDK-ARM/*.log
+MDK-ARM/*.bak
+MDK-ARM/*.tmp
+
+# J-Link / ST-Link 日志
+JLinkLog.txt
+JLinkSettings.ini
+*.stlink.log
+
+# =========================================================
+# 通用编译产物
+# =========================================================
+*.o
+*.obj
+*.d
+*.crf
+*.axf
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.dep
+*.lnp
+*.iex
+*.sct
+*.build_log.htm
+
+# =========================================================
+# IDE / 编辑器本地配置
+# =========================================================
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*~
+
+# =========================================================
+# 操作系统
+# =========================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================================================
+# 压缩包 / 备份
+# =========================================================
+*.zip
+*.rar
+*.7z
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
