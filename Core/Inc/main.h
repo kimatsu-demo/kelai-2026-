@@ -69,6 +69,8 @@ void Error_Handler(void);
 #define ARM_ELBOW_GPIO_Port GPIOF
 #define GRIP_L_Pin GPIO_PIN_9
 #define GRIP_L_GPIO_Port GPIOF
+#define ENC_RR_A_Pin GPIO_PIN_0
+#define ENC_RR_A_GPIO_Port GPIOA
 #define ENC_RR_B_Pin GPIO_PIN_1
 #define ENC_RR_B_GPIO_Port GPIOA
 #define NRF_CSN_Pin GPIO_PIN_4
