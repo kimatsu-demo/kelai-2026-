@@ -59,8 +59,6 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define NRF_CE_Pin GPIO_PIN_3
 #define NRF_CE_GPIO_Port GPIOE
-#define ESTOP_Pin GPIO_PIN_4
-#define ESTOP_GPIO_Port GPIOE
 #define LEG_FL_Pin GPIO_PIN_5
 #define LEG_FL_GPIO_Port GPIOE
 #define LEG_FR_Pin GPIO_PIN_6
@@ -83,26 +81,18 @@ void Error_Handler(void);
 #define NRF_MOSI_GPIO_Port GPIOA
 #define GRIP_R_PWM_Pin GPIO_PIN_0
 #define GRIP_R_PWM_GPIO_Port GPIOB
-#define RESET_KEY_Pin GPIO_PIN_1
-#define RESET_KEY_GPIO_Port GPIOB
 #define N20_IN1_Pin GPIO_PIN_7
 #define N20_IN1_GPIO_Port GPIOE
 #define N20_IN2_Pin GPIO_PIN_8
 #define N20_IN2_GPIO_Port GPIOE
 #define M1_IN1_Pin GPIO_PIN_9
 #define M1_IN1_GPIO_Port GPIOE
-#define N20_LIMIT_LOW_Pin GPIO_PIN_10
-#define N20_LIMIT_LOW_GPIO_Port GPIOE
 #define M1_IN2_Pin GPIO_PIN_11
 #define M1_IN2_GPIO_Port GPIOE
-#define N20_LIMIT_HIGH_Pin GPIO_PIN_12
-#define N20_LIMIT_HIGH_GPIO_Port GPIOE
 #define M2_IN1_Pin GPIO_PIN_13
 #define M2_IN1_GPIO_Port GPIOE
 #define M2_IN2_Pin GPIO_PIN_14
 #define M2_IN2_GPIO_Port GPIOE
-#define RELAY_EN_Pin GPIO_PIN_15
-#define RELAY_EN_GPIO_Port GPIOE
 #define LEG_RL_Pin GPIO_PIN_14
 #define LEG_RL_GPIO_Port GPIOB
 #define LEG_RR_Pin GPIO_PIN_15
