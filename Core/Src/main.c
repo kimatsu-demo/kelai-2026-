@@ -26,7 +26,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "chas_app_task.h"                 // 底盘应用层初始化/任务
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -53,7 +53,8 @@
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
+void Arm_Init(void);                        // 机械臂初始化（弱定义在 Chassis 里，搭档可覆盖）
+void Arm_Task(void);                        // 机械臂任务
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -105,18 +106,21 @@ int main(void)
   MX_TIM13_Init();
   MX_TIM14_Init();
   MX_USART1_UART_Init();
-  MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
-
+  ChasApp_Init();                           // 底盘初始化
+  Arm_Init();                               // 机械臂初始化
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    ChasApp_Task();                         // 底盘任务
+    Arm_Task();                             // 机械臂任务，和底盘独立运行
   }
   /* USER CODE END 3 */
 }
