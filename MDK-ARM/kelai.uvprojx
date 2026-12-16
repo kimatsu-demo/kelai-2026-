@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F407xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Common;../Chassis</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Common;../Chassis;../Arm</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -730,6 +730,26 @@
               <FileName>chas_test.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Chassis\chas_test.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Arm</GroupName>
+          <Files>
+            <File>
+              <FileName>arm_app.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Arm\arm_app.c</FilePath>
+            </File>
+            <File>
+              <FileName>arm_bsp_servo.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Arm\arm_bsp_servo.c</FilePath>
+            </File>
+            <File>
+              <FileName>arm_bsp_step.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Arm\arm_bsp_step.c</FilePath>
             </File>
           </Files>
         </Group>
