@@ -13,7 +13,7 @@
 
 /* 默认关闭测试；测试时只改这一行，main.c 不再改 */
 #ifndef CHAS_TEST_MODE
-#define CHAS_TEST_MODE        CHAS_TEST_NONE
+#define CHAS_TEST_MODE        CHAS_TEST_MOTOR
 #endif
 
 void ChasTest_Run(uint8_t mode);   // 进入后不返回

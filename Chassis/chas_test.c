@@ -12,17 +12,19 @@ static void Test_Motor(void)
     ChasMotor_Init();
 
     while (1) {
-        ChasMotor_Set(CHAS_MOTOR_FL, +200);
-        HAL_Delay(1500);
+        ChasMotor_Set(CHAS_MOTOR_FL, +200);   // 20% 正转
+        HAL_Delay(20);
+        ChasMotor_Set(CHAS_MOTOR_FL, -200);   // 20% 反转
+        HAL_Delay(20);
+        // ChasMotor_Set(0);
+       // ChasMotor_Set(CHAS_MOTOR_FL, 0);
+       // HAL_Delay(500);
 
-        ChasMotor_Set(CHAS_MOTOR_FL, 0);
-        HAL_Delay(500);
+       // ChasMotor_Set(CHAS_MOTOR_FL, -200);
+        //HAL_Delay(1500);
 
-        ChasMotor_Set(CHAS_MOTOR_FL, -200);
-        HAL_Delay(1500);
-
-        ChasMotor_Set(CHAS_MOTOR_FL, 0);
-        HAL_Delay(500);
+      //  ChasMotor_Set(CHAS_MOTOR_FL, 0);
+       // HAL_Delay(500);
     }
 }
 
