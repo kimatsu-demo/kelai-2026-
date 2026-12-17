@@ -8,6 +8,7 @@
 #include "chas_dbg_vofa.h"                 // VOFA 调试
 #include "chas_test.h"                     // 底盘测试模式开关
 #include "usart.h"                         // huart1
+#include <stddef.h>                        // 引入 NULL
 
 /* =========================================================
  * 搭档的 Arm 接口，先给弱定义，保证 Chassis 单独编译
@@ -110,6 +111,31 @@ void ChasApp_Init(void)                    // 初始化底盘
 
     ChasApp_LegsHome();                    // 四轮腿回中
     Vofa_Init(&huart1);                    // 绑定 USART1 给 VOFA
+}
+
+/* =========================================================
+ * VOFA 在线修改四路 PID
+ * kp/ki/kd 从串口命令 KP1.8M / KI0.6M / KD0.0M 解析后传入
+ * ========================================================= */
+void ChasApp_SetPIDGains(float kp, float ki, float kd)
+{
+    if (kp < 0.0f) { kp = 0.0f; }          // 防止负增益
+    if (ki < 0.0f) { ki = 0.0f; }
+    if (kd < 0.0f) { kd = 0.0f; }
+    if (kp > 1000.0f) { kp = 1000.0f; }    // 防止过大
+    if (ki > 1000.0f) { ki = 1000.0f; }
+    if (kd > 1000.0f) { kd = 1000.0f; }
+
+    for (uint8_t i = 0; i < CHAS_MOTOR_COUNT; i++) { // 四路同步
+        ChasPID_SetGains(&s_pid[i], kp, ki, kd);     // 只改增益，不清积分
+    }
+}
+
+void ChasApp_GetPIDGains(float *kp, float *ki, float *kd)
+{
+    if (kp != NULL) { *kp = s_pid[0].kp; } // 四路增益相同，取第一路
+    if (ki != NULL) { *ki = s_pid[0].ki; }
+    if (kd != NULL) { *kd = s_pid[0].kd; }
 }
 
 /* =========================================================
