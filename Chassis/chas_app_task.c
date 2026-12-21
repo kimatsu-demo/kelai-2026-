@@ -301,14 +301,29 @@ static void ChasApp_ControlTask(void)      // 速度环/固定 PWM
     ChasKinematics_CalcWheelRpm(vx, vy, wz, s_target_rpm); // 解算目标 RPM
     ChasKinematics_ClampWheelRpm(s_target_rpm, CHAS_MAX_WHEEL_RPM); // 限幅
 
-    for (uint8_t i = 0; i < CHAS_MOTOR_COUNT; i++) { // 四轮 PID
-        s_actual_rpm[i] = ChasEncoder_GetRPM(i, CHAS_CONTROL_DT_S); // 实际 RPM
-        s_pwm[i] = ChasPID_Update(&s_pid[i], // PID 计算
-                                  s_target_rpm[i],
-                                  s_actual_rpm[i],
-                                  CHAS_CONTROL_DT_S);
-        ChasMotor_Set(i, (int16_t)s_pwm[i]); // 输出 PWM
+    for (uint8_t i = 0; i < CHAS_MOTOR_COUNT; i++) {
+    s_actual_rpm[i] = ChasEncoder_GetRPM(i, CHAS_CONTROL_DT_S);
+
+#if (CHAS_USE_PID)
+    /* 速度环 PID */
+    s_pwm[i] = ChasPID_Update(&s_pid[i],
+                              s_target_rpm[i],
+                              s_actual_rpm[i],
+                              CHAS_CONTROL_DT_S);
+#else
+    /* 开环：只把目标 RPM 按比例换成 PWM，不用编码器反馈 */
+    s_pwm[i] = s_target_rpm[i] * CHAS_OPENLOOP_PWM_MAX / CHAS_MAX_WHEEL_RPM;
+
+    if (s_pwm[i] > CHAS_OPENLOOP_PWM_MAX) {
+        s_pwm[i] = CHAS_OPENLOOP_PWM_MAX;
     }
+    if (s_pwm[i] < -CHAS_OPENLOOP_PWM_MAX) {
+        s_pwm[i] = -CHAS_OPENLOOP_PWM_MAX;
+    }
+#endif
+
+    ChasMotor_Set(i, (int16_t)s_pwm[i]);
+}
 }
 
 /* =========================================================

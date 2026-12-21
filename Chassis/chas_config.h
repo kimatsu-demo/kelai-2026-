@@ -63,6 +63,15 @@ typedef enum {                           // 底盘运行模式
 #define CHAS_PID_KD                 0.0f  // 速度环微分系数，一般先给 0
 #define CHAS_PID_OUT_MAX            1000.0f
                                          // PID 输出限幅，对应 Motor_Set 的 -1000..1000
+/* ===================== 控制方式 ===================== */
+#define CHAS_USE_PID                0
+// 0 = 开环遥控（不依赖编码器，先保证能跑）
+// 1 = 速度环 PID（四个编码器都接好后再打开）
+
+#define CHAS_OPENLOOP_PWM_MAX       800.0f
+// 开环最大 PWM；太大容易冲，太小爬不动，现场只调这个数
+
+
 #define CHAS_CONTROL_PERIOD_MS      10    // 底盘控制周期，10ms 一次 PID
 #define CHAS_CONTROL_DT_S           0.01f
                                          // PID 的 dt，必须和 CHAS_CONTROL_PERIOD_MS 保持一致
@@ -80,19 +89,19 @@ typedef enum {                           // 底盘运行模式
  * 这些只是占位值，必须按实车机械结构实测修改
  * 调试时先架空车轮，避免舵机堵转烧掉
  * ========================================================= */
-#define CHAS_LEG_FL_HOME            90    // 左前腿初始角，单位度
-#define CHAS_LEG_FR_HOME            90    // 右前腿初始角
-#define CHAS_LEG_RL_HOME            90    // 左后腿初始角
-#define CHAS_LEG_RR_HOME            90    // 右后腿初始角
+#define CHAS_LEG_FL_HOME            146    // 左前腿初始角，单位度
+#define CHAS_LEG_FR_HOME            20    // 右前腿初始角
+#define CHAS_LEG_RL_HOME            30    // 左后腿初始角
+#define CHAS_LEG_RR_HOME            133    // 右后腿初始角
 
 #define CHAS_LEG_FL_LIFT            140   // K3 左前腿抬起角
-#define CHAS_LEG_FR_LIFT            140   // K3 右前腿抬起角
+#define CHAS_LEG_FR_LIFT            160   // K3 右前腿抬起角
                                          // 前两轮一起抬，所以 FL/FR 必须一样
 
-#define CHAS_LEG_FL_180             0     // K4 姿态：左前腿角度
-#define CHAS_LEG_FR_180             0     // K4 姿态：右前腿角度
-#define CHAS_LEG_RL_180             180   // K4 姿态：左后腿角度
-#define CHAS_LEG_RR_180             180   // K4 姿态：右后腿角度
+#define CHAS_LEG_FL_180             50     // K4 姿态：左前腿角度
+#define CHAS_LEG_FR_180             112     // K4 姿态：右前腿角度
+#define CHAS_LEG_RL_180             120   // K4 姿态：左后腿角度
+#define CHAS_LEG_RR_180             45   // K4 姿态：右后腿角度
                                          // 前 0°/后 180° 只是占位，必须按机械实测
 
 /* ===================== 电机/驱动 ===================== */

@@ -10,22 +10,14 @@
 static void Test_Motor(void)
 {
     ChasMotor_Init();
-
+    ChasMotor_Set(CHAS_MOTOR_FL, +800);   // 40% 正转
     while (1) {
-        ChasMotor_Set(CHAS_MOTOR_FL, +200);   // 20% 正转
-        HAL_Delay(20);
-        ChasMotor_Set(CHAS_MOTOR_FL, -200);   // 20% 反转
-        HAL_Delay(20);
-        // ChasMotor_Set(0);
-       // ChasMotor_Set(CHAS_MOTOR_FL, 0);
-       // HAL_Delay(500);
+    //ChasMotor_Set(CHAS_MOTOR_RL, +800);   // 40% 正转
+    //HAL_Delay(20);
 
-       // ChasMotor_Set(CHAS_MOTOR_FL, -200);
-        //HAL_Delay(1500);
 
-      //  ChasMotor_Set(CHAS_MOTOR_FL, 0);
-       // HAL_Delay(500);
-    }
+
+}
 }
 
 static void Test_Encoder(void)
@@ -47,24 +39,22 @@ static void Test_Encoder(void)
 
 static void Test_Servo(void)
 {
-    ChasServo_Init();
+    ChasServo_Init();                          // 启动四路 50Hz PWM，先输出 90°
+   ChasServo_SetAngle(CHAS_SERVO_FL, 146);       // 左前 146时轮腿垂直于底盘，数值越大轮腿越向内，PE5
+  // ChasServo_SetAngle(CHAS_SERVO_FL, 50);        // 左前 50时轮腿平行于底盘
+  
+    ChasServo_SetAngle(CHAS_SERVO_FR, 20);       // 右前 20时轮腿垂直于底盘，数值越小轮腿越向内，PE6
+   //ChasServo_SetAngle(CHAS_SERVO_FR, 112);       // 右前112 时轮腿平行于底盘
+   // ChasServo_SetAngle(CHAS_SERVO_FR, 160);      //上台阶（预计160）
 
+  ChasServo_SetAngle(CHAS_SERVO_RL, 30);        // 左后 30时轮腿垂直于底盘，数值越小轮腿越向内，PB14
+   //ChasServo_SetAngle(CHAS_SERVO_RL, 120);       // 左后 120时轮腿平行于底盘，130底盘可能贴地
+
+   ChasServo_SetAngle(CHAS_SERVO_RR, 133);     // 右后 133时轮腿垂直于底盘，数值越大轮腿越向内，PB15
+    //ChasServo_SetAngle(CHAS_SERVO_RR, 45);      // 右后 45时轮腿平行于底盘
     while (1) {
-        for (uint8_t i = 0; i < CHAS_SERVO_COUNT; i++) {
-            ChasServo_SetAngle(i, 0);
-        }
-        for (uint8_t t = 0; t < 100; t++) {
-            ChasServo_Task();
-            HAL_Delay(20);
-        }
-
-        for (uint8_t i = 0; i < CHAS_SERVO_COUNT; i++) {
-            ChasServo_SetAngle(i, 180);
-        }
-        for (uint8_t t = 0; t < 100; t++) {
-            ChasServo_Task();
-            HAL_Delay(20);
-        }
+        ChasServo_Task();                      // 更新舵机 PWM
+        HAL_Delay(20);                         // 20ms 周期
     }
 }
 
@@ -117,6 +107,19 @@ static void Test_Kinematics(void)
     }
 }
 
+/* VOFA 独立测试：发送固定 1/2/3/4，用来先确认串口和 VOFA 配置 */
+static void Test_Vofa(void)
+{
+    float value[4] = {1.0f, 2.0f, 3.0f, 4.0f};
+
+    Vofa_Init(&huart1);
+
+    while (1) {
+        Vofa_SendFloats(value, 4);
+        HAL_Delay(100);
+    }
+}
+
 void ChasTest_Run(uint8_t mode)
 {
     switch (mode) {
@@ -125,6 +128,7 @@ void ChasTest_Run(uint8_t mode)
     case CHAS_TEST_SERVO:      Test_Servo();      break;
     case CHAS_TEST_RC:         Test_RC();         break;
     case CHAS_TEST_KINEMATICS: Test_Kinematics(); break;
+    case CHAS_TEST_VOFA:       Test_Vofa();       break;
     default:                   Test_Motor();      break;
     }
 }
