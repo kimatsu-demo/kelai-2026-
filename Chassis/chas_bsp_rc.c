@@ -1,4 +1,4 @@
-﻿#include "chas_bsp_rc.h"                   // 引入本模块头文件
+#include "chas_bsp_rc.h"                   // 引入本模块头文件
 #include "chas_config.h"                   // 引入底盘配置
 #include <string.h>                        // 引入 memset
 
@@ -70,20 +70,22 @@ static void NRF_Init(void)                 // 初始化 NRF24L01
     NRF_CE_LOW();                          // 先停止收发
     HAL_Delay(10);                         // 等待上电稳定
 
-    NRF_WriteReg(0x00, 0x0F);              // CONFIG：CRC 2字节、上电、RX
-    NRF_WriteReg(0x01, 0x3F);              // EN_AA：所有通道自动应答
-    NRF_WriteReg(0x02, 0x01);              // EN_RXADDR：只开通道0
-    NRF_WriteReg(0x03, 0x03);              // SETUP_AW：5字节地址
-    NRF_WriteReg(0x04, 0x1A);              // SETUP_RETR：500us，10次重发
-    NRF_WriteReg(0x05, 0x4C);              // RF_CH：通道76
-    NRF_WriteReg(0x06, 0x0F);              // RF_SETUP：2Mbps，0dBm
-    NRF_WriteReg(0x11, 32);                // RX_PW_P0：32字节负载
-
     const uint8_t addr[5] = {0x11, 0x22, 0x33, 0x44, 0x55}; // 地址
-    NRF_WriteBuf(0x0A, addr, 5);           // RX_ADDR_P0
-    NRF_WriteBuf(0x10, addr, 5);           // TX_ADDR
+
+    /* 按 NRF24L01 手册 Rx 初始化顺序：地址宽度 -> 地址 ->
+       EN_AA / EN_RXADDR / RF_CH / RX_PW_P0 / RF_SETUP -> CONFIG 最后 */
+    NRF_WriteReg(0x03, 0x03);              // SETUP_AW：5字节地址
+    NRF_WriteBuf(0x0A, addr, 5);           // 1) RX_ADDR_P0
+    NRF_WriteReg(0x01, 0x01);              // 2) EN_AA：只开 Pipe0 自动应答
+    NRF_WriteReg(0x02, 0x01);              // 3) EN_RXADDR：只开 Pipe0
+    NRF_WriteReg(0x05, 40);                // 4) RF_CH：手册示例通道40
+    NRF_WriteReg(0x11, 32);                // 5) RX_PW_P0：32字节负载
+    NRF_WriteReg(0x06, 0x07);              // 6) RF_SETUP：手册示例0x07
+    NRF_WriteReg(0x04, 0x1A);              // SETUP_RETR：500us，10次重发
+    NRF_WriteBuf(0x10, addr, 5);           // TX_ADDR：与接收地址一致
     NRF_WriteReg(0x07, 0x70);              // 清所有中断标志
 
+    NRF_WriteReg(0x00, 0x0F);              // 7) CONFIG：CRC2、上电、RX
     NRF_CE_HIGH();                         // 进入接收模式
 }
 
@@ -104,7 +106,9 @@ static uint8_t NRF_Poll(uint8_t *buf, uint8_t len) // 查询 RX FIFO
     }
     NRF_CSN_HIGH();                        // 释放 NRF
 
+    NRF_CE_LOW();                          // 写 STATUS 前先退出 RX
     NRF_WriteReg(0x07, 0x40);              // 清 RX_DR
+    NRF_CE_HIGH();                         // 恢复 RX
     return 1;                              // 收到一包
 }
 
