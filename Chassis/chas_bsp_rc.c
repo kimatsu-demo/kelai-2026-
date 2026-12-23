@@ -32,7 +32,7 @@ static uint8_t NRF_Spi(uint8_t tx)         // 发送一个字节并接收一个�
 static uint8_t NRF_ReadReg(uint8_t reg)    // 读一个寄存器
 {
     NRF_CSN_LOW();                         // 选中 NRF
-    NRF_Spi(reg | 0xE0);                   // 发送读命令
+    NRF_Spi(reg);                          // 发送读命令：R_REGISTER = 0x00，低5位为寄存器地址
     uint8_t val = NRF_Spi(0xFF);           // 读回数据
     NRF_CSN_HIGH();                        // 释放 NRF
     return val;                            // 返回寄存器值
@@ -136,10 +136,10 @@ void ChasRC_Task(void)                     // 收包并更新 g_rc
             }
 
             if (crc == buf[7]) {           // 校验通过
-                g_rc.lh = (int16_t)buf[1]; // 左横
-                g_rc.lv = (int16_t)buf[2]; // 左纵
-                g_rc.rh = (int16_t)buf[3]; // 右横
-                g_rc.rv = (int16_t)buf[4]; // 右纵
+                g_rc.lh = (int16_t)(int8_t)buf[1]; // 左横，遥控端是 int8_t，先按有符号数解释
+                g_rc.lv = (int16_t)(int8_t)buf[2]; // 左纵
+                g_rc.rh = (int16_t)(int8_t)buf[3]; // 右横
+                g_rc.rv = (int16_t)(int8_t)buf[4]; // 右纵
                 g_rc.online = 1;           // 标记在线
 
                 static uint8_t last_key = 0; // 上一次键码
