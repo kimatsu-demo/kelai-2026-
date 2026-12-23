@@ -24,10 +24,10 @@ typedef enum {                           // 底盘运行模式
                                          //尾部磁环1圈11个脉冲
 #define CHAS_ENCODER_CPR_OUT        (CHAS_ENCODER_CPR_MOTOR * CHAS_GEAR_RATIO)
                                          // 输出轴每转计数：44 × 90 = 3960
-#define CHAS_TRACK_M                0.200f
-                                         // 左右轮中心距，单位 m；必须先量车再改，不要照抄
-#define CHAS_WHEELBASE_M            0.240f
-                                         // 前后轮中心距，单位 m；必须先量车再改
+#define CHAS_TRACK_M                0.295f
+                                         // 左右轮中心距，单位 m；必须先量车再改，不要照抄//290
+#define CHAS_WHEELBASE_M            0.253f
+                                         // 前后轮中心距，单位 m；必须先量车再改//245
 #define CHAS_WHEEL_CIRCUMFERENCE_M  (3.1415926f * CHAS_WHEEL_DIAMETER_M)
                                          // 轮子周长，单位 m；线速度换算 RPM 时用
 

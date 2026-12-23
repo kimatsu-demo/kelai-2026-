@@ -1,4 +1,4 @@
-﻿#include "chas_test.h"
+#include "chas_test.h"
 #include "chas_config.h"
 #include "chas_bsp_motor.h"
 #include "chas_bsp_servo.h"
@@ -7,17 +7,94 @@
 #include "chas_dbg_vofa.h"
 #include "usart.h"
 
+/* 遥控器直接控制 FL/FR 转速的测试参数 */
+#define TEST_RC_MOTOR_MAX_PWM   600   // 最大 60% 占空比，先保守测试
+#define TEST_RC_MOTOR_RAMP      40    // 每 20ms 最大变化 40/1000，约 300ms 到满速
+
 static void Test_Motor(void)
 {
     ChasMotor_Init();
-    ChasMotor_Set(CHAS_MOTOR_FL, +800);   // 40% 正转
+    ChasMotor_Set(CHAS_MOTOR_FL, +800);   // 80% 正转（cmd 800/1000）
+    ChasMotor_Set(CHAS_MOTOR_FR, +800);   // 80% 正转，测试同一块 TB6612 的 B 通道
     while (1) {
-    //ChasMotor_Set(CHAS_MOTOR_RL, +800);   // 40% 正转
+    
     //HAL_Delay(20);
 
 
 
 }
+}
+
+/* =========================================================
+ * 遥控器直接控制左前/右前电机转速
+ * 左摇杆纵向：前推正转，后拉反转
+ * K9：使能/停止；K2：急停
+ * 当前只有一块 TB6612，因此只驱动 FL、FR
+ * ========================================================= */
+static void Test_RC_Motor(void)
+{
+    ChasMotor_Init();
+    ChasRC_Init();
+    Vofa_Init(&huart1);
+
+    uint8_t armed = 0;
+    int16_t cmd = 0;
+
+    while (1) {
+        ChasRC_Task();
+
+        uint8_t online = ChasRC_IsOnline();
+        uint8_t key = ChasRC_GetKey();
+
+        /* 遥控丢包时必须先停，恢复后要重新按 K9 */
+        if (!online) {
+            armed = 0;
+        }
+
+        if (key == KEY_K2) {
+            armed = 0;
+        } else if (key == KEY_K9 && online) {
+            armed = !armed;
+        }
+
+        if (!online || !armed) {
+            cmd = 0;
+        } else {
+            int16_t lv = ChasRC_GetLV();
+
+            if (lv > -CHAS_STICK_DEADZONE && lv < CHAS_STICK_DEADZONE) {
+                lv = 0;
+            }
+
+            int16_t target = (int16_t)((int32_t)lv * TEST_RC_MOTOR_MAX_PWM / 100);
+
+            if (target > cmd) {
+                cmd += TEST_RC_MOTOR_RAMP;
+                if (cmd > target) {
+                    cmd = target;
+                }
+            } else if (target < cmd) {
+                cmd -= TEST_RC_MOTOR_RAMP;
+                if (cmd < target) {
+                    cmd = target;
+                }
+            }
+        }
+
+        ChasMotor_Set(CHAS_MOTOR_FL, cmd);
+        ChasMotor_Set(CHAS_MOTOR_FR, cmd);
+
+        float data[6] = {
+            (float)ChasRC_GetLV(),
+            (float)cmd,
+            ChasEncoder_GetRPM(CHAS_MOTOR_FL, 0.02f),
+            ChasEncoder_GetRPM(CHAS_MOTOR_FR, 0.02f),
+            (float)online,
+            (float)armed
+        };
+        Vofa_SendFloats(data, 6);
+        HAL_Delay(20);
+    }
 }
 
 static void Test_Encoder(void)
@@ -40,11 +117,11 @@ static void Test_Encoder(void)
 static void Test_Servo(void)
 {
     ChasServo_Init();                          // 启动四路 50Hz PWM，先输出 90°
-   ChasServo_SetAngle(CHAS_SERVO_FL, 146);       // 左前 146时轮腿垂直于底盘，数值越大轮腿越向内，PE5
-  // ChasServo_SetAngle(CHAS_SERVO_FL, 50);        // 左前 50时轮腿平行于底盘
+  // ChasServo_SetAngle(CHAS_SERVO_FL, 146);       // 左前 146时轮腿垂直于底盘，数值越大轮腿越向内，PE5
+ ChasServo_SetAngle(CHAS_SERVO_FL, 50);        // 左前 50时轮腿平行于底盘
   
-    ChasServo_SetAngle(CHAS_SERVO_FR, 20);       // 右前 20时轮腿垂直于底盘，数值越小轮腿越向内，PE6
-   //ChasServo_SetAngle(CHAS_SERVO_FR, 112);       // 右前112 时轮腿平行于底盘
+   // ChasServo_SetAngle(CHAS_SERVO_FR, 20);       // 右前 20时轮腿垂直于底盘，数值越小轮腿越向内，PE6
+   ChasServo_SetAngle(CHAS_SERVO_FR, 112);       // 右前112 时轮腿平行于底盘
    // ChasServo_SetAngle(CHAS_SERVO_FR, 160);      //上台阶（预计160）
 
   ChasServo_SetAngle(CHAS_SERVO_RL, 30);        // 左后 30时轮腿垂直于底盘，数值越小轮腿越向内，PB14
@@ -129,6 +206,7 @@ void ChasTest_Run(uint8_t mode)
     case CHAS_TEST_RC:         Test_RC();         break;
     case CHAS_TEST_KINEMATICS: Test_Kinematics(); break;
     case CHAS_TEST_VOFA:       Test_Vofa();       break;
+    case CHAS_TEST_RC_MOTOR:   Test_RC_Motor();   break;
     default:                   Test_Motor();      break;
     }
 }
